@@ -43,7 +43,7 @@ JSONL: one JSON object per line, one line per API call.
 | `timestamp` | string | yes | ISO 8601 time, for example `2026-11-03T09:14:22Z`. The first 10 characters (the date) are used for the daily chart. |
 | `workflow` | string | yes | The job this call belongs to, for example `blog drafts`. |
 | `agent` | string | yes | Which agent made the call, for example `draft-agent`. |
-| `model` | string | yes | Model ID. Must match a key in `prices.json`, or the call is counted at $0 and flagged. |
+| `model` | string | yes | Model ID. Must match a key in `prices.json` (a trailing `-YYYYMMDD` date is ignored), or the call is counted at $0 and flagged next to the total cost. |
 | `input_tokens` | integer | yes | Input tokens that were not served from or written to the cache. |
 | `output_tokens` | integer | yes | Output tokens. |
 | `cache_read_tokens` | integer | no (default 0) | Input tokens read from the prompt cache. |
@@ -58,7 +58,9 @@ Example line:
 {"timestamp":"2026-11-03T09:14:22Z","workflow":"blog drafts","agent":"draft-agent","model":"claude-opus-5-5","input_tokens":3400,"output_tokens":3100,"cache_read_tokens":6300,"cache_write_tokens":0,"success":true,"task_id":"task-000123","latency_ms":41000}
 ```
 
-Rules: token fields must be whole numbers of zero or more. Rows that break the rules are skipped, counted, and the first five reasons are shown in the report. A **task** counts as successful if at least one of its calls has `success: true`. A task is attributed to the workflow of its first row.
+`response.model` may be a dated snapshot ID such as `claude-haiku-4-5-20251001`. The tool strips a trailing `-YYYYMMDD` before the price lookup, so it is priced as `claude-haiku-4-5`; a model that is unknown even after stripping is listed under its original name. The CLI and the dashboard both accept files that start with a byte order mark.
+
+Rules: the timestamp must start with a real calendar date (`2026-02-30` is rejected). Token fields must be whole numbers of zero or more; a row with more than 100,000,000 tokens in one field is kept but flagged in the data notes, because it is usually a units mistake. Rows that break the rules are skipped, counted, and the first five reasons are shown in the report. A **task** counts as successful if at least one of its calls has `success: true`. A task is attributed to the workflow of its first row.
 
 ## Exporting your own usage into this format
 
@@ -97,7 +99,7 @@ Other providers: add the model to `prices.json` (see below) and log its token co
 
 ## Prices
 
-All prices live in one file, `prices.json`, with a `source` and an `as_of` date. They are list prices per million tokens, copied from the pricing reference bundled with the Claude API skill (cached 2026-11-03). **Check current pricing** before relying on any figure; prices and model names change.
+All prices live in one file, `prices.json`, with a `source` and an `as_of` date. They are list prices per million tokens, read from the Claude API pricing page and models overview on 2026-12-25 (URLs in the file's `source`). **Check current pricing** before relying on any figure; prices and model names change.
 
 Each model has `input`, `output`, `cache_write_multiplier` and `cache_read_multiplier`. A call costs:
 
@@ -108,7 +110,7 @@ Each model has `input`, `output`, `cache_write_multiplier` and `cache_read_multi
  + cache_read_tokens  x input x cache_read_multiplier) / 1,000,000
 ```
 
-Some multipliers in the file are marked "verify" in their `note`: they are the general rule of thumb (1.25x write, 0.1x read), not a published figure for that model. `other-provider/example-model` is a placeholder with invented numbers, there to show how to add another provider. Edit or delete it. Placeholder models are never offered as what-if targets. Prompts above a model's long-context threshold, and cache entries with other lifetimes, are not modelled. The dashboard reads `docs/prices.json`; after editing `prices.json` run `python3 scripts/build_sample.py` to refresh the copy and the sample.
+Every multiplier is the published figure: 1.25x input for a 5-minute cache write, and a per-model cache read of 0.025x (Fable and Mythos 5.1 and 5.2), 0.05x (Opus and Sonnet 5.5 and 5.6) or 0.1x (the rest). Model IDs for `claude-fable-5-2`, `claude-opus-5-6`, `claude-sonnet-5-6` and `claude-haiku-5-5` are listed on the overview page; the other IDs follow the same naming pattern. Retired models (Opus 4.1, Opus 4, Sonnet 4.5, Sonnet 4) are not included. `other-provider/example-model` is a placeholder with invented numbers, there to show how to add another provider. Edit or delete it. Placeholder models are never offered as what-if targets. Claude Haiku 5.5 is listed at its up-to-100,000-token prices; prompts above that are priced higher and are not modelled. 1-hour cache writes (2x input) are not modelled. The 1.1x multiplier for US-only inference (`inference_geo: "us"`, Claude 4.6 and later) is also not modelled: costs are at standard global pricing. The dashboard reads `docs/prices.json`; after editing `prices.json` run `python3 scripts/build_sample.py` to refresh the copy and the sample.
 
 ## How the what-ifs are calculated
 
@@ -137,8 +139,8 @@ These numbers describe made-up data. They are not benchmarks of any real team.
 
 ## Tests
 
-- Python: `python3 -m unittest discover -s tests` runs 113 offline tests; the same command passes on `/usr/bin/python3` (3.9.6).
-- JavaScript: `node --test tests/js_cost.test.js` runs 26 tests of the cost math.
+- Python: `python3 -m unittest discover -s tests` runs 144 offline tests; the same command passes on `/usr/bin/python3` (3.9.6).
+- JavaScript: `node --test tests/js_cost.test.js` (or plain `node --test`; `node --test tests/` fails on Node 25) runs 39 tests of the cost math.
 - The JS and Python totals match on the sample (cost to 1e-5, calls, tasks and token totals exactly); both test suites check this.
 
 ## Dashboard safety
@@ -147,9 +149,9 @@ A strict Content-Security-Policy (`default-src 'none'`, scripts and styles from 
 
 ## Limitations
 
-- Costs are list-price estimates. They ignore discounts, taxes, long-context surcharges, other cache lifetimes, tool-use fees and any contract pricing.
+- Costs are list-price estimates. They ignore discounts, taxes, long-context surcharges, 1-hour cache writes, the 1.1x US data-residency multiplier, tool-use fees and any contract pricing.
 - The daily chart uses the date in the timestamp as written (no time zone conversion) and skips days with no usage.
-- A model not listed in `prices.json` is counted at $0 and flagged. Add it.
+- A model not listed in `prices.json` is counted at $0 and flagged with its call count next to the total cost, in both the dashboard and the CLI report. Add it.
 - "Cost per successful task" treats a task as successful if any call succeeded; it does not judge output quality.
 - The what-ifs are not additive, do not test quality, and the caching estimate rests on the stated prefix assumptions.
 - The dashboard holds the whole file in memory in the browser; uploads over 30 MB are refused.

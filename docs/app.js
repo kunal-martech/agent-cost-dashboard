@@ -29,8 +29,26 @@
     var d = (Math.abs(x) >= 0.01 || x === 0) ? 2 : 4;
     return "$" + x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
   }
+  /* Cost-per-task figures are small: use 4 decimals when under $1. */
+  function usdTask(x) {
+    if (x === null || x === undefined) { return "n/a"; }
+    return Math.abs(x) < 1 ? "$" + x.toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 }) : usd(x);
+  }
+  function plural(n, word) { return num(n) + " " + word + (n === 1 ? "" : "s"); }
+  var MAX_LABEL = 26;
+  function shorten(text) {
+    var t = String(text);
+    return t.length > MAX_LABEL ? t.slice(0, MAX_LABEL - 1) + "\u2026" : t;
+  }
   function pct(x) { return (x * 100).toFixed(1) + "%"; }
   function num(n) { return n.toLocaleString("en-US"); }
+  /* A failed load must not leave the previous results on screen. */
+  function failLoad(msg) {
+    var hadResults = summary !== null;
+    summary = null;
+    $("dash").hidden = true;
+    setStatus(msg + (hadResults ? " The previous results were cleared." : ""), true);
+  }
   function setStatus(msg, isError) {
     var s = $("status");
     s.textContent = msg;
@@ -122,7 +140,9 @@
     items.forEach(function (d, i) {
       var y = T + i * rowH;
       var w = (d.cost / max) * barMax;
-      svg.appendChild(sv("text", { x: LBL - 8, y: y + 19, "text-anchor": "end", "class": "tv" }, d[key]));
+      var lbl = sv("text", { x: LBL - 8, y: y + 19, "text-anchor": "end", "class": "tv" }, shorten(d[key]));
+      lbl.appendChild(sv("title", null, d[key]));
+      svg.appendChild(lbl);
       var r = sv("rect", { x: LBL, y: y + 4, width: Math.max(w, 1), height: rowH - 10, rx: 3, "class": "s1" });
       r.appendChild(sv("title", null, d[key] + ": " + usd(d.cost)));
       svg.appendChild(r);
@@ -169,11 +189,12 @@
   }
 
   /* ---------- KPI tiles ---------- */
-  function kpi(label, value, caption) {
+  function kpi(label, value, caption, warning) {
     var d = el("div", { "class": "kpi" });
     d.appendChild(el("div", { "class": "label" }, label));
-    d.appendChild(el("div", { "class": "value" }, value));
+    d.appendChild(el("div", { "class": "value", title: value }, value));
     d.appendChild(el("div", { "class": "caption" }, caption));
+    if (warning) { d.appendChild(el("div", { "class": "kpi-warning", role: "alert" }, warning)); }
     return d;
   }
 
@@ -181,8 +202,13 @@
     var t = s.totals, host = $("kpis");
     clear(host);
     var top = s.by_workflow[0];
-    host.appendChild(kpi("Total cost", usd(t.cost), num(t.calls) + " API calls, " + num(t.tasks) + " tasks"));
-    host.appendChild(kpi("Cost per successful task", usd(t.cost_per_successful_task),
+    var names = s.meta.unpriced_models || [];
+    var warning = names.length
+      ? "Warning: " + plural(AC.unpricedCalls(s), "call") + " on " + plural(names.length, "unpriced model") +
+        " counted at $0, so this total is too low (" + names.join(", ") + ")."
+      : "";
+    host.appendChild(kpi("Total cost", usd(t.cost), plural(t.calls, "API call") + ", " + plural(t.tasks, "task"), warning));
+    host.appendChild(kpi("Cost per successful task", usdTask(t.cost_per_successful_task),
       num(t.successful_tasks) + " of " + num(t.tasks) + " tasks succeeded"));
     host.appendChild(kpi("Cache hit rate", pct(t.cache_hit_rate), "cache read tokens / all input tokens"));
     host.appendChild(kpi("Spent on failed calls", usd(t.wasted_cost_failed_calls),
@@ -254,7 +280,7 @@
     columnChart($("chart-day"), s.by_day);
     barChart($("chart-workflow"), s.by_workflow, "workflow", "Cost per workflow",
       ["Cost per successful task", "Cache hit rate"],
-      function (d) { return [usd(d.cost_per_successful_task), pct(d.cache_hit_rate)]; });
+      function (d) { return [usdTask(d.cost_per_successful_task), pct(d.cache_hit_rate)]; });
     barChart($("chart-agent"), s.by_agent, "agent", "Cost per agent", [], function () { return []; });
     barChart($("chart-model"), s.by_model, "model", "Cost per model", ["Cache hit rate"],
       function (d) { return [pct(d.cache_hit_rate)]; });
@@ -268,7 +294,11 @@
     notes.appendChild(el("li", null, "Rows read: " + num(m.rows) + ". Rows skipped as invalid: " + num(m.skipped_rows) + "."));
     (m.skipped_examples || []).forEach(function (e) { notes.appendChild(el("li", null, "Skipped: " + e)); });
     if (m.unpriced_models && m.unpriced_models.length) {
-      notes.appendChild(el("li", null, "Models missing from prices.json, counted at $0: " + m.unpriced_models.join(", ")));
+      notes.appendChild(el("li", null, "Models missing from prices.json, counted at $0 (" +
+        plural(AC.unpricedCalls(s), "call") + "): " + m.unpriced_models.join(", ")));
+    }
+    if (m.large_token_rows) {
+      notes.appendChild(el("li", null, plural(m.large_token_rows, "row") + " over 100,000,000 tokens in one field. Check the units."));
     }
     notes.appendChild(el("li", null, "Period: " + String(m.first_timestamp).slice(0, 10) + " to " +
       String(m.last_timestamp).slice(0, 10) + "."));
@@ -287,15 +317,15 @@
 
   function handleText(text) {
     var t = String(text).trim();
-    if (!t) { setStatus("Nothing to analyze: the text is empty.", true); return; }
+    if (!t) { failLoad("Nothing to analyze: the text is empty."); return; }
     var looksSummary = t.charAt(0) === "{" && t.indexOf("\"schema_version\"") >= 0 && t.indexOf("\"totals\"") >= 0;
     var p = looksSummary ? Promise.resolve(null) : getPrices();
     p.then(function (prices) {
       var s = AC.summaryFromText(text, prices);
       render(s);
-      setStatus("Loaded " + num(s.meta.rows) + " rows. Total cost " + usd(s.totals.cost) + ".", false);
+      setStatus("Loaded " + plural(s.meta.rows, "row") + ". Total cost " + usd(s.totals.cost) + ".", false);
     }).catch(function (e) {
-      setStatus(e && e.message ? e.message : "Could not read this data.", true);
+      failLoad(e && e.message ? e.message : "Could not read this data.");
     });
   }
 
@@ -303,14 +333,14 @@
   $("file").addEventListener("change", function (ev) {
     var f = ev.target.files && ev.target.files[0];
     if (!f) { return; }
-    if (f.size > MAX_BYTES) { setStatus("File is larger than 30 MB. Split it first.", true); return; }
-    f.text().then(handleText, function () { setStatus("Could not read the file.", true); });
+    if (f.size > MAX_BYTES) { failLoad("File is larger than 30 MB. Split it first."); return; }
+    f.text().then(handleText, function () { failLoad("Could not read the file."); });
   });
   $("btn-sample").addEventListener("click", function () {
     setStatus("Loading sample...", false);
     fetch("sample/usage.jsonl", { credentials: "omit" }).then(function (r) {
       if (!r.ok) { throw new Error("could not load the sample (serve this folder over http, not file://)"); }
       return r.text();
-    }).then(handleText).catch(function (e) { setStatus(e.message, true); });
+    }).then(handleText).catch(function (e) { failLoad(e.message); });
   });
 })();

@@ -53,7 +53,7 @@ textarea, select {
   border: 1px solid var(--axis); border-radius: 6px; padding: 8px;
 }
 textarea { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85rem; }
-select { width: auto; max-width: 100%; }
+select { width: auto; max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 label { display: block; font-weight: 600; margin: 8px 0 4px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
 .row label { margin: 0; }
@@ -74,7 +74,14 @@ input.visually-hidden:focus-visible + * { outline: 3px solid var(--focus); }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
 .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
 .kpi .label { color: var(--text-2); font-size: 0.85rem; }
-.kpi .value { font-size: 1.7rem; font-weight: 700; line-height: 1.2; }
+.kpi { min-width: 0; }
+.kpi .value {
+  font-size: 1.7rem; font-weight: 700; line-height: 1.2; overflow: hidden; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+.kpi .caption { overflow-wrap: anywhere; }
+.kpi-warning { margin-top: 6px; padding: 6px 8px; border: 1px solid var(--text); border-radius: 6px; font-size: 0.85rem; font-weight: 600; overflow-wrap: anywhere; }
+.kpi-warning::before { content: "\26A0  "; }
 .kpi .caption { color: var(--text-2); font-size: 0.85rem; }
 svg.chart { width: 100%; height: auto; display: block; }
 svg .t { fill: var(--text-2); font-size: 12px; font-family: system-ui, sans-serif; }

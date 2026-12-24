@@ -16,13 +16,37 @@
   var INT_FIELDS = ["input_tokens", "output_tokens", "cache_read_tokens",
     "cache_write_tokens", "latency_ms"];
   var OPTIONAL_INT = ["cache_read_tokens", "cache_write_tokens", "latency_ms"];
-  var TS_RE = /^\d{4}-\d{2}-\d{2}/;
+  var TS_RE = /^([0-9]{4})-([0-9]{2})-([0-9]{2})/;
+  var DATED_ID_RE = /-[0-9]{8}$/;
+  var TOKEN_FIELDS = ["input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens"];
+  var LARGE_TOKENS = 100000000;
   var TOP_RUNS = 10;
   var MAX_SKIP_EXAMPLES = 5;
   var DEFAULTS = { prefixShare: 0.6, cacheHit: 0.9, minPrefix: 1024 };
 
   function isNum(v) { return typeof v === "number" && isFinite(v); }
   function isWhole(v) { return isNum(v) && v >= 0 && Math.floor(v) === v; }
+
+  /* True if the first 10 characters are a real calendar date. */
+  function validDatePrefix(ts) {
+    var m = TS_RE.exec(ts);
+    if (!m) { return false; }
+    if (m[1] === "0000") { return false; }
+    var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+    var dt = new Date(Date.UTC(2000, mo - 1, d));
+    dt.setUTCFullYear(y);
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+  }
+
+  /* Strip a trailing -YYYYMMDD (response.model may be a dated snapshot ID). */
+  function normalizeModel(name) { return String(name).replace(DATED_ID_RE, ""); }
+
+  function findModel(models, name) {
+    var has = Object.prototype.hasOwnProperty;
+    if (has.call(models, name)) { return models[name]; }
+    var n = normalizeModel(name);
+    return has.call(models, n) ? models[n] : null;
+  }
 
   function parseRow(obj) {
     if (obj === null || typeof obj !== "object" || Array.isArray(obj)) {
@@ -34,7 +58,7 @@
         return { row: null, error: "missing field " + REQUIRED[i] };
       }
     }
-    if (typeof obj.timestamp !== "string" || !TS_RE.test(obj.timestamp)) {
+    if (typeof obj.timestamp !== "string" || !validDatePrefix(obj.timestamp)) {
       return { row: null, error: "bad timestamp" };
     }
     for (i = 0; i < STR_FIELDS.length; i++) {
@@ -152,13 +176,15 @@
     var models = prices.models;
     var disc = batchDiscount(prices);
     var days = new Map(), wfs = new Map(), agents = new Map(), mods = new Map();
-    var total = bucket(), tasks = new Map(), unpriced = {}, wasted = 0;
+    var total = bucket(), tasks = new Map(), unpriced = Object.create(null), wasted = 0;
+    var unpricedCalls = 0, largeRows = 0;
     var cacheSave = new Map(), firstTs = null, lastTs = null;
 
     rows.forEach(function (row) {
-      var m = Object.prototype.hasOwnProperty.call(models, row.model) ? models[row.model] : null;
+      var m = findModel(models, row.model);
       var cost = 0;
-      if (m === null) { unpriced[row.model] = true; }
+      if (TOKEN_FIELDS.some(function (f) { return row[f] > LARGE_TOKENS; })) { largeRows += 1; }
+      if (m === null) { unpriced[row.model] = true; unpricedCalls += 1; }
       else { cost = callCost(m, row.input_tokens, row.output_tokens, row.cache_read_tokens, row.cache_write_tokens); }
       addTo(getBucket(days, row.timestamp.slice(0, 10)), row, cost);
       addTo(getBucket(wfs, row.workflow), row, cost);
@@ -267,6 +293,7 @@
       meta: {
         rows: rows.length, skipped_rows: 0, skipped_examples: [],
         unpriced_models: Object.keys(unpriced).sort(),
+        unpriced_calls: unpricedCalls, large_token_rows: largeRows,
         first_timestamp: firstTs, last_timestamp: lastTs, days_with_usage: days.size
       }
     };
@@ -289,7 +316,35 @@
     ["by_day", "by_workflow", "by_agent", "by_model", "top_runs"].forEach(function (k) {
       if (!Array.isArray(s[k])) { throw new Error("summary." + k + " must be a list"); }
     });
+    var need = [
+      ["totals", ["cost", "calls", "tasks", "successful_tasks", "tokens", "cache_hit_rate",
+        "cost_per_successful_task", "wasted_cost_failed_calls"]],
+      ["meta", ["rows", "skipped_rows", "unpriced_models", "first_timestamp", "last_timestamp"]],
+      ["what_if", ["model_switch", "prompt_caching", "batch"]],
+      ["prices", ["as_of", "source", "models"]]
+    ];
+    need.forEach(function (pair) {
+      var obj = s[pair[0]];
+      if (obj === null || typeof obj !== "object") { throw new Error("summary." + pair[0] + " must be an object"); }
+      pair[1].forEach(function (f) {
+        if (!(f in obj)) { throw new Error("summary is missing " + pair[0] + "." + f); }
+      });
+    });
+    ["tokens"].forEach(function (k) {
+      ["input", "output", "cache_read", "cache_write"].forEach(function (f) {
+        if (!isNum(s.totals[k][f])) { throw new Error("summary is missing totals.tokens." + f); }
+      });
+    });
+    if (!Array.isArray(s.meta.unpriced_models)) { throw new Error("summary.meta.unpriced_models must be a list"); }
     return s;
+  }
+
+  /* Number of calls priced at $0 because the model is not in prices. */
+  function unpricedCalls(summary) {
+    var meta = summary.meta;
+    if (isNum(meta.unpriced_calls)) { return meta.unpriced_calls; }
+    var names = meta.unpriced_models || [];
+    return summary.by_model.reduce(function (a, m) { return a + (names.indexOf(m.model) >= 0 ? m.calls : 0); }, 0);
   }
 
   /* Batch what-if for a chosen set of workflow names. */
@@ -319,6 +374,7 @@
     parseRow: parseRow, parseJsonl: parseJsonl, callCost: callCost,
     validatePrices: validatePrices, pricedModels: pricedModels,
     analyze: analyze, analyzeText: analyzeText, validateSummary: validateSummary,
-    batchSavings: batchSavings, summaryFromText: summaryFromText, hitRate: hitRate
+    batchSavings: batchSavings, unpricedCalls: unpricedCalls,
+    normalizeModel: normalizeModel, validDatePrefix: validDatePrefix, summaryFromText: summaryFromText, hitRate: hitRate
   };
 });

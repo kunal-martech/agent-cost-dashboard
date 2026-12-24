@@ -1,9 +1,10 @@
 """Parse a usage log and build the summary used by the report and dashboard.
 
 The JavaScript twin of this file is docs/cost.js. Both must give the same
-totals on the same input; tests/test_js_parity.py and tests/js_cost.test.js
+totals on the same input; tests/test_parity_and_docs.py and tests/js_cost.test.js
 check that.
 """
+import datetime
 import json
 import re
 
@@ -29,7 +30,10 @@ INT_FIELDS = (
 )
 STR_FIELDS = ("workflow", "agent", "model", "task_id")
 OPTIONAL_INT = ("cache_read_tokens", "cache_write_tokens", "latency_ms")
-TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")
+TS_RE = re.compile(r"^([0-9]{4})-([0-9]{2})-([0-9]{2})")
+DATED_ID_RE = re.compile(r"-[0-9]{8}$")
+TOKEN_FIELDS = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens")
+LARGE_TOKENS = 100000000
 
 DEFAULT_PREFIX_SHARE = 0.6
 DEFAULT_CACHE_HIT = 0.9
@@ -47,6 +51,30 @@ def _is_int(v):
     return isinstance(v, int) and v >= 0
 
 
+def valid_date_prefix(ts):
+    """True if the first 10 characters are a real calendar date."""
+    m = TS_RE.match(ts)
+    if not m:
+        return False
+    try:
+        datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return False
+    return True
+
+
+def normalize_model(name):
+    """Strip a trailing -YYYYMMDD (response.model may be a dated snapshot ID)."""
+    return DATED_ID_RE.sub("", name)
+
+
+def find_model(models, name):
+    """Price entry for a model id: exact match first, then without a date suffix."""
+    if name in models:
+        return models[name]
+    return models.get(normalize_model(name))
+
+
 def parse_row(obj):
     """Validate one decoded JSON value. Returns (row, None) or (None, reason)."""
     if not isinstance(obj, dict):
@@ -55,7 +83,7 @@ def parse_row(obj):
         if f not in obj:
             return None, "missing field " + f
     ts = obj["timestamp"]
-    if not isinstance(ts, str) or not TS_RE.match(ts):
+    if not isinstance(ts, str) or not valid_date_prefix(ts):
         return None, "bad timestamp"
     for f in STR_FIELDS:
         if not isinstance(obj[f], str) or obj[f] == "":
@@ -107,7 +135,8 @@ def parse_jsonl(lines):
 
 
 def read_jsonl(path):
-    with open(path, "r", encoding="utf-8") as fh:
+    # utf-8-sig drops a leading byte order mark, like the dashboard does
+    with open(path, "r", encoding="utf-8-sig") as fh:
         return parse_jsonl(fh)
 
 
@@ -158,14 +187,19 @@ def analyze(rows, prices, prefix_share=DEFAULT_PREFIX_SHARE,
     total = _bucket()
     tasks = {}
     unpriced = set()
+    unpriced_calls = 0
+    large_rows = 0
     wasted = 0.0
     cache_save = {}
     first_ts = last_ts = None
 
     for row in rows:
-        m = models.get(row["model"])
+        m = find_model(models, row["model"])
+        if any(row[f] > LARGE_TOKENS for f in TOKEN_FIELDS):
+            large_rows += 1
         if m is None:
             unpriced.add(row["model"])
+            unpriced_calls += 1
             cost = 0.0
         else:
             cost = call_cost(m, row["input_tokens"], row["output_tokens"],
@@ -298,6 +332,8 @@ def analyze(rows, prices, prefix_share=DEFAULT_PREFIX_SHARE,
             "skipped_rows": skipped,
             "skipped_examples": list(skip_examples or []),
             "unpriced_models": sorted(unpriced),
+            "unpriced_calls": unpriced_calls,
+            "large_token_rows": large_rows,
             "first_timestamp": first_ts,
             "last_timestamp": last_ts,
             "days_with_usage": len(days),

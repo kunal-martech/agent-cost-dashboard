@@ -75,6 +75,14 @@ class JsParityTests(unittest.TestCase):
             self.assertAlmostEqual(a["cost"], b["cost"], places=5)
 
 
+class ReadmeTests(unittest.TestCase):
+    def test_readme_notes_dated_model_ids_and_residency(self):
+        t = read("README.md")
+        self.assertIn("response.model", t)
+        self.assertIn("-YYYYMMDD", t)
+        self.assertIn("1.1x", t)
+
+
 class DocsStaticTests(unittest.TestCase):
     def test_csp_present_and_strict(self):
         html = read("docs", "index.html")
@@ -126,6 +134,33 @@ class DocsStaticTests(unittest.TestCase):
     def test_charts_have_table_view(self):
         self.assertGreaterEqual(read("docs", "app.js").count("tableView("), 3)
 
+    def test_failed_load_hides_old_results(self):
+        t = read("docs", "app.js")
+        self.assertIn("function failLoad", t)
+        self.assertIn('$("dash").hidden = true', t)
+        # the only setStatus(..., true) call is the one inside failLoad
+        self.assertEqual(len(re.findall(r"setStatus\([^;]*, true\)", t)), 1)
+
+    def test_long_labels_truncated_with_full_title(self):
+        t = read("docs", "app.js")
+        self.assertIn("shorten(d[key])", t)
+        self.assertIn('lbl.appendChild(sv("title", null, d[key]))', t)
+
+    def test_css_select_and_kpi_clamp(self):
+        css = read("docs", "style.css")
+        self.assertRegex(css, r"select \{[^}]*max-width: 100%")
+        self.assertRegex(css, r"\.kpi \.value \{[^}]*line-clamp: 2")
+
+    def test_unpriced_warning_in_total_cost_kpi(self):
+        t = read("docs", "app.js")
+        self.assertRegex(t, r'kpi\("Total cost",[^\n]*warning\)')
+        self.assertIn("kpi-warning", t)
+
+    def test_cost_per_task_uses_four_decimals_and_plural_helper(self):
+        t = read("docs", "app.js")
+        self.assertIn("usdTask(t.cost_per_successful_task)", t)
+        self.assertIn("plural(s.meta.rows", t)
+
     def test_forced_colors_and_dark_css(self):
         css = read("docs", "style.css")
         self.assertIn("prefers-color-scheme: dark", css)
@@ -135,7 +170,7 @@ class DocsStaticTests(unittest.TestCase):
 class RepoRuleTests(unittest.TestCase):
     def _files(self):
         for base, dirs, files in os.walk(ROOT):
-            dirs[:] = [d for d in dirs if d not in (".git", "__pycache__")]
+            dirs[:] = [d for d in dirs if d not in (".git", ".work", "__pycache__")]
             for f in files:
                 yield os.path.join(base, f)
 

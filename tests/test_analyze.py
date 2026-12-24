@@ -1,6 +1,7 @@
 import unittest
 
-from agentcost.analyze import analyze, parse_jsonl, parse_row, round_floats
+from agentcost.analyze import (analyze, normalize_model, parse_jsonl, parse_row, read_jsonl,
+                               round_floats)
 from agentcost.pricing import call_cost, load_prices
 from tests.helpers import PRICES, row
 
@@ -194,6 +195,59 @@ class AnalyzeTests(unittest.TestCase):
         s = run([row()], skipped=3, skip_examples=["x"])
         self.assertEqual(s["meta"]["skipped_rows"], 3)
         self.assertEqual(s["meta"]["rows"], 1)
+
+    def test_dated_model_id_is_priced_like_the_base_id(self):
+        dated = run([row(model="claude-sonnet-5-5-20261201")])
+        plain = run([row()])
+        self.assertEqual(dated["totals"]["cost"], plain["totals"]["cost"])
+        self.assertGreater(dated["totals"]["cost"], 0)
+        self.assertEqual(dated["meta"]["unpriced_models"], [])
+
+    def test_dated_id_of_unknown_model_stays_unpriced_with_raw_name(self):
+        s = run([row(model="zzz-20261201")])
+        self.assertEqual(s["meta"]["unpriced_models"], ["zzz-20261201"])
+
+    def test_normalize_model_only_strips_eight_digit_suffix(self):
+        self.assertEqual(normalize_model("claude-haiku-4-5-20251001"), "claude-haiku-4-5")
+        self.assertEqual(normalize_model("claude-opus-5-6"), "claude-opus-5-6")
+        self.assertEqual(normalize_model("m-2026"), "m-2026")
+
+    def test_unpriced_calls_counted(self):
+        s = run([row(model="a"), row(model="a", task_id="t2"), row(model="b", task_id="t3"), row(task_id="t4")])
+        self.assertEqual(s["meta"]["unpriced_calls"], 3)
+        self.assertEqual(s["meta"]["unpriced_models"], ["a", "b"])
+
+    def test_no_unpriced_calls_on_priced_models(self):
+        self.assertEqual(run([row()])["meta"]["unpriced_calls"], 0)
+
+    def test_newer_models_are_priced(self):
+        for m in ("claude-opus-5-6", "claude-sonnet-5-6", "claude-fable-5-2", "claude-opus-4-6"):
+            s = run([row(model=m)])
+            self.assertEqual(s["meta"]["unpriced_models"], [], m)
+            self.assertGreater(s["totals"]["cost"], 0, m)
+
+    def test_large_token_rows_flagged_not_skipped(self):
+        s = run([row(input_tokens=100000001), row(task_id="t2", output_tokens=100000000)])
+        self.assertEqual(s["meta"]["large_token_rows"], 1)
+        self.assertEqual(s["meta"]["rows"], 2)
+
+    def test_impossible_calendar_dates_rejected(self):
+        for ts in ("2026-02-30T10:00:00Z", "2026-13-01T00:00:00Z", "2026-00-10", "2025-02-29",
+                   "2026-04-31", "0000-01-01"):
+            self.assertEqual(parse_row(row(timestamp=ts))[1], "bad timestamp", ts)
+
+    def test_real_calendar_dates_accepted(self):
+        for ts in ("2024-02-29T00:00:00Z", "2026-12-31", "2026-11-01T10:00:00Z"):
+            self.assertIsNone(parse_row(row(timestamp=ts))[1], ts)
+
+    def test_read_jsonl_strips_bom(self):
+        import json, os, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "bom.jsonl")
+            with open(p, "w", encoding="utf-8-sig") as fh:
+                fh.write(json.dumps(row()) + "\n")
+            rows, skipped, _ = read_jsonl(p)
+        self.assertEqual((len(rows), skipped), (1, 0))
 
     def test_round_floats(self):
         self.assertEqual(round_floats({"a": [1.23456789, 2]}), {"a": [1.234568, 2]})

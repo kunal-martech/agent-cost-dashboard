@@ -9,7 +9,7 @@ from .analyze import (DEFAULT_CACHE_HIT, DEFAULT_MIN_PREFIX, DEFAULT_PREFIX_SHAR
                       analyze, read_jsonl, round_floats)
 from .generator import DEFAULT_START, generate_rows, write_jsonl
 from .pricing import PricingError, load_prices
-from .report import headline, render_markdown, usd
+from .report import headline, plural, render_markdown, unpriced_warning, usd
 
 
 def _frac(text):
@@ -56,8 +56,12 @@ def main(argv=None):
         except ValueError as e:
             print("error: %s" % e, file=sys.stderr)
             return 2
-        write_jsonl(rows, args.out)
-        print("wrote %d rows to %s" % (len(rows), args.out))
+        try:
+            write_jsonl(rows, args.out)
+        except OSError as e:
+            print("error: cannot write %s: %s" % (args.out, e), file=sys.stderr)
+            return 2
+        print("wrote %s to %s" % (plural(len(rows), "row"), args.out))
         return 0
     # analyze
     try:
@@ -67,6 +71,9 @@ def main(argv=None):
         return 2
     try:
         rows, skipped, examples = read_jsonl(args.usage)
+    except UnicodeDecodeError as e:
+        print("error: %s is not valid UTF-8 text: %s" % (args.usage, e), file=sys.stderr)
+        return 2
     except OSError as e:
         print("error: cannot read usage file: %s" % e, file=sys.stderr)
         return 2
@@ -76,16 +83,21 @@ def main(argv=None):
         return 1
     summary = round_floats(analyze(rows, prices, args.prefix_share, args.cache_hit,
                                    args.min_prefix, skipped, examples))
-    os.makedirs(args.out_dir, exist_ok=True)
     spath = os.path.join(args.out_dir, "summary.json")
     rpath = os.path.join(args.out_dir, "report.md")
-    with open(spath, "w", encoding="utf-8") as fh:
-        json.dump(summary, fh, indent=2)
-        fh.write("\n")
-    with open(rpath, "w", encoding="utf-8") as fh:
-        fh.write(render_markdown(summary))
+    try:
+        os.makedirs(args.out_dir, exist_ok=True)
+        with open(spath, "w", encoding="utf-8") as fh:
+            json.dump(summary, fh, indent=2)
+            fh.write("\n")
+        with open(rpath, "w", encoding="utf-8") as fh:
+            fh.write(render_markdown(summary))
+    except OSError as e:
+        print("error: cannot write output: %s" % e, file=sys.stderr)
+        return 2
     h = headline(summary)
-    print("total cost %s, top workflow %s, caching what-if saves %s"
-          % (usd(h["total_cost"]), h["top_workflow"], usd(h["caching_savings"])))
+    print("total cost %s%s, top workflow %s, caching what-if saves %s"
+          % (usd(h["total_cost"]), unpriced_warning(summary, short=True),
+             h["top_workflow"], usd(h["caching_savings"])))
     print("wrote %s and %s" % (spath, rpath))
     return 0

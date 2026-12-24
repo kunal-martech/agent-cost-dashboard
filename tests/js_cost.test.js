@@ -127,6 +127,83 @@ test("validatePrices rejects bad prices", () => {
   assert.throws(() => A.validatePrices({ models: { x: { input: -1, output: 1, cache_write_multiplier: 1, cache_read_multiplier: 1 } } }));
 });
 
+test("dated model id is priced like the base id", () => {
+  const a = A.analyze([row({ model: "claude-sonnet-5-5-20261201" })], prices);
+  const b = A.analyze([row()], prices);
+  assert.strictEqual(a.totals.cost, b.totals.cost);
+  assert.ok(a.totals.cost > 0);
+  assert.deepStrictEqual(a.meta.unpriced_models, []);
+});
+test("dated id of unknown model stays unpriced under its raw name", () => {
+  const s = A.analyze([row({ model: "zzz-20261201" })], prices);
+  assert.deepStrictEqual(s.meta.unpriced_models, ["zzz-20261201"]);
+});
+test("normalizeModel strips only an 8 digit suffix", () => {
+  assert.strictEqual(A.normalizeModel("claude-haiku-4-5-20251001"), "claude-haiku-4-5");
+  assert.strictEqual(A.normalizeModel("claude-opus-5-6"), "claude-opus-5-6");
+  assert.strictEqual(A.normalizeModel("m-2026"), "m-2026");
+});
+test("unpriced calls are counted", () => {
+  const s = A.analyze([row({ model: "a" }), row({ model: "a", task_id: "2" }), row({ model: "b", task_id: "3" }), row({ task_id: "4" })], prices);
+  assert.strictEqual(s.meta.unpriced_calls, 3);
+  assert.deepStrictEqual(s.meta.unpriced_models, ["a", "b"]);
+  assert.strictEqual(A.unpricedCalls(s), 3);
+});
+test("unpricedCalls falls back to by_model for older summaries", () => {
+  const s = A.analyze([row({ model: "a" }), row({ model: "a", task_id: "2" })], prices);
+  delete s.meta.unpriced_calls;
+  assert.strictEqual(A.unpricedCalls(s), 2);
+});
+test("unpriced model named __proto__ or constructor is counted and listed", () => {
+  const s = A.analyze([row({ model: "__proto__" }), row({ model: "constructor", task_id: "2" })], prices);
+  assert.deepStrictEqual(s.meta.unpriced_models, ["__proto__", "constructor"]);
+  assert.strictEqual(s.meta.unpriced_calls, 2);
+});
+test("newer models are priced", () => {
+  ["claude-opus-5-6", "claude-sonnet-5-6", "claude-fable-5-2", "claude-opus-4-6"].forEach((m) => {
+    const s = A.analyze([row({ model: m })], prices);
+    assert.deepStrictEqual(s.meta.unpriced_models, [], m);
+    assert.ok(s.totals.cost > 0, m);
+  });
+});
+test("rows over 100M tokens are flagged, not skipped", () => {
+  const s = A.analyze([row({ input_tokens: 100000001 }), row({ task_id: "2", output_tokens: 100000000 })], prices);
+  assert.strictEqual(s.meta.large_token_rows, 1);
+  assert.strictEqual(s.meta.rows, 2);
+});
+test("impossible calendar dates are rejected", () => {
+  ["2026-02-30T10:00:00Z", "2026-13-01T00:00:00Z", "2026-00-10", "2025-02-29", "2026-04-31", "0000-01-01"].forEach((ts) => {
+    assert.strictEqual(A.parseRow(row({ timestamp: ts })).error, "bad timestamp", ts);
+  });
+});
+test("real calendar dates are accepted", () => {
+  ["2024-02-29T00:00:00Z", "2026-12-31", "2026-11-01T10:00:00Z"].forEach((ts) => {
+    assert.strictEqual(A.parseRow(row({ timestamp: ts })).error, null, ts);
+  });
+});
+test("BOM at the start of the text is tolerated", () => {
+  const s = A.analyzeText("\uFEFF" + JSON.stringify(row()) + "\n", prices);
+  assert.strictEqual(s.meta.rows, 1);
+  assert.strictEqual(s.meta.skipped_rows, 0);
+});
+test("validateSummary names the missing field", () => {
+  const good = JSON.parse(JSON.stringify(pySummary));
+  delete good.totals.cost;
+  assert.throws(() => A.validateSummary(good), /missing totals\.cost/);
+  const g2 = JSON.parse(JSON.stringify(pySummary));
+  delete g2.meta.unpriced_models;
+  assert.throws(() => A.validateSummary(g2), /missing meta\.unpriced_models/);
+  const g3 = JSON.parse(JSON.stringify(pySummary));
+  delete g3.totals.tokens.cache_read;
+  assert.throws(() => A.validateSummary(g3), /totals\.tokens\.cache_read/);
+  const g4 = JSON.parse(JSON.stringify(pySummary));
+  g4.meta = null;
+  assert.throws(() => A.validateSummary(g4), /summary\.meta must be an object/);
+});
+test("validateSummary accepts the committed sample", () => {
+  assert.doesNotThrow(() => A.validateSummary(pySummary));
+});
+
 test("PARITY: JS totals equal Python totals on the sample", () => {
   const s = A.analyzeText(sampleText, prices);
   near(s.totals.cost, pySummary.totals.cost, 1e-5);

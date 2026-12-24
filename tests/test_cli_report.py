@@ -6,10 +6,10 @@ import tempfile
 import unittest
 
 from agentcost.cli import main
-from agentcost.report import headline, render_markdown, usd, pct
+from agentcost.report import headline, plural, render_markdown, usd, usd_task, pct
 from agentcost.analyze import analyze, read_jsonl, round_floats
 from agentcost.pricing import load_prices
-from tests.helpers import PRICES, SAMPLE
+from tests.helpers import PRICES, SAMPLE, row
 
 
 def run_cli(*args):
@@ -98,6 +98,96 @@ class CliTests(unittest.TestCase):
             run_cli("analyze", u, "--out-dir", d)
             with open(os.path.join(d, "summary.json")) as fh:
                 self.assertEqual(json.load(fh)["meta"]["skipped_rows"], 1)
+
+
+class CliErrorTests(unittest.TestCase):
+    def _write(self, d, name, data):
+        p = os.path.join(d, name)
+        with open(p, "wb") as fh:
+            fh.write(data)
+        return p
+
+    def test_bom_file_matches_plain_file(self):
+        line = (json.dumps(row()) + "\n").encode("utf-8")
+        with tempfile.TemporaryDirectory() as d:
+            plain = self._write(d, "p.jsonl", line)
+            bom = self._write(d, "b.jsonl", b"\xef\xbb\xbf" + line)
+            c1, o1, _ = run_cli("analyze", plain, "--out-dir", os.path.join(d, "o1"))
+            c2, o2, _ = run_cli("analyze", bom, "--out-dir", os.path.join(d, "o2"))
+            self.assertEqual((c1, c2), (0, 0))
+            with open(os.path.join(d, "o2", "summary.json")) as fh:
+                self.assertEqual(json.load(fh)["meta"]["skipped_rows"], 0)
+
+    def test_invalid_utf8_gives_error_not_traceback(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self._write(d, "bad.jsonl", b'{"a": "\xff\xfe"}\n')
+            code, _, err = run_cli("analyze", p, "--out-dir", os.path.join(d, "o"))
+        self.assertEqual(code, 2)
+        self.assertTrue(err.startswith("error:"))
+        self.assertNotIn("Traceback", err)
+
+    def test_unwritable_out_dir_gives_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            blocker = self._write(d, "file", b"x")
+            code, _, err = run_cli("analyze", SAMPLE, "--out-dir", os.path.join(blocker, "sub"))
+        self.assertEqual(code, 2)
+        self.assertTrue(err.startswith("error:"))
+        self.assertNotIn("Traceback", err)
+
+    def test_generate_unwritable_out_gives_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, _, err = run_cli("generate", "--days", "1", "--out", os.path.join(d, "no", "such", "u.jsonl"))
+        self.assertEqual(code, 2)
+        self.assertTrue(err.startswith("error:"))
+
+    def test_unpriced_warning_next_to_total_in_cli_output_and_report(self):
+        lines = [json.dumps(row()), json.dumps(row(model="mystery-model", task_id="t2")),
+                 json.dumps(row(model="mystery-model", task_id="t3"))]
+        with tempfile.TemporaryDirectory() as d:
+            p = self._write(d, "u.jsonl", ("\n".join(lines) + "\n").encode("utf-8"))
+            code, out, _ = run_cli("analyze", p, "--out-dir", d)
+            with open(os.path.join(d, "report.md")) as fh:
+                md = fh.read()
+        self.assertEqual(code, 0)
+        first = out.splitlines()[0]
+        self.assertRegex(first, r"^total cost \$[0-9.]+ \(WARNING: 2 calls on unpriced models")
+        total_line = [l for l in md.splitlines() if l.startswith("- Total cost")][0]
+        self.assertIn("across 3 API calls and 3 tasks", total_line)
+        idx = md.index(total_line)
+        self.assertIn("WARNING: 2 calls on 1 model not in prices.json", md[idx:idx + 400])
+        self.assertIn("mystery-model", md[idx:idx + 400])
+        self.assertIn("(WARNING: 2 calls unpriced)", md)
+
+    def test_no_warning_when_all_priced(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, out, _ = run_cli("analyze", SAMPLE, "--out-dir", d)
+            with open(os.path.join(d, "report.md")) as fh:
+                md = fh.read()
+        self.assertNotIn("WARNING", out)
+        self.assertNotIn("WARNING", md)
+
+    def test_singular_grammar(self):
+        self.assertEqual(plural(1, "row"), "1 row")
+        self.assertEqual(plural(2, "row"), "2 rows")
+        self.assertEqual(plural(0, "call"), "0 calls")
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "o.jsonl")
+            code, out, _ = run_cli("generate", "--days", "1", "--out", p)
+            self.assertNotIn(" 1 rows", out)
+
+    def test_report_singular_grammar(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self._write(d, "one.jsonl", (json.dumps(row()) + "\n").encode())
+            code, out, _ = run_cli("analyze", p, "--out-dir", d)
+            with open(os.path.join(d, "report.md")) as fh:
+                md = fh.read()
+        self.assertIn("across 1 API call and 1 task.", md)
+
+    def test_cost_per_task_four_decimals_under_one_dollar(self):
+        self.assertEqual(usd_task(0.0522), "$0.0522")
+        self.assertEqual(usd_task(0.5), "$0.5000")
+        self.assertEqual(usd_task(1.5), "$1.50")
+        self.assertEqual(usd_task(None), "n/a")
 
 
 class ReportTests(unittest.TestCase):

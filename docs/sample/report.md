@@ -1,12 +1,12 @@
 # Agent cost report
 
-Period: 2026-11-01 to 2026-11-30 (30 days with usage). Prices: USD, as of 2026-11-03. **Check current pricing** before acting on these figures.
+Period: 2026-11-01 to 2026-11-30 (30 days with usage). Prices: USD, as of 2026-12-25. **Check current pricing** before acting on these figures.
 
 ## Headline
 
 - Total cost: **$97.93** across 3,150 API calls and 1,908 tasks.
 - Most expensive workflow: **blog drafts**, $27.91 (28.5% of total).
-- Cost per successful task: **$0.05**. Cache hit rate: **20.7%**.
+- Cost per successful task: **$0.0522**. Cache hit rate: **20.7%**.
 - What-if, prompt caching on calls that do not use it: save about **$20.19**.
 
 ## Key numbers
@@ -16,7 +16,7 @@ Period: 2026-11-01 to 2026-11-30 (30 days with usage). Prices: USD, as of 2026-1
 | Total cost | $97.93 |
 | API calls | 3,150 |
 | Tasks (successful / total) | 1,875 / 1,908 |
-| Cost per successful task | $0.05 |
+| Cost per successful task | $0.0522 |
 | Cache hit rate (cache read / all input tokens) | 20.7% |
 | Spent on failed calls | $7.23 |
 | Spent on tasks that never succeeded | $1.81 |
@@ -167,4 +167,4 @@ Total if all batched: $48.96.
 ## Data notes
 
 - Rows read: 3,150. Rows skipped as invalid: 0.
-- Price source: Anthropic model and pricing reference bundled with the claude-api skill (cached 2026-11-03). Check current pricing at https://www.anthropic.com/pricing before relying on any figure.
+- Price source: Claude API pricing page https://platform.claude.com/docs/en/about-claude/pricing and models overview https://platform.claude.com/docs/en/models/overview, read 2026-12-25. Model IDs for claude-fable-5-2, claude-opus-5-6, claude-sonnet-5-6 and claude-haiku-5-5 are listed on the overview page; the other IDs follow the same name pattern (dated IDs are matched by dropping the -YYYYMMDD suffix). Check current pricing at https://claude.com/pricing before relying on any figure.

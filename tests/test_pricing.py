@@ -18,6 +18,47 @@ class PricingTests(unittest.TestCase):
         self.assertTrue(self.p["source"])
         self.assertRegex(self.p["as_of"], r"^\d{4}-\d{2}-\d{2}$")
 
+    def test_as_of_is_today_or_later_than_old_cache(self):
+        self.assertGreaterEqual(self.p["as_of"], "2026-12-25")
+
+    def test_source_names_the_pricing_page(self):
+        self.assertIn("https://platform.claude.com/docs/en/about-claude/pricing", self.p["source"])
+
+    def test_current_models_present_with_published_prices(self):
+        expect = {
+            "claude-fable-5-2": (8, 40, 0.025), "claude-mythos-5-2": (8, 40, 0.025),
+            "claude-fable-5-1": (10, 50, 0.025), "claude-mythos-5-1": (10, 50, 0.025),
+            "claude-fable-5": (10, 50, 0.1), "claude-mythos-5": (10, 50, 0.1),
+            "claude-opus-5-6": (4, 20, 0.05), "claude-opus-5-5": (4, 20, 0.05),
+            "claude-opus-5": (5, 25, 0.1), "claude-opus-4-8": (5, 25, 0.1),
+            "claude-opus-4-7": (5, 25, 0.1), "claude-opus-4-6": (5, 25, 0.1),
+            "claude-opus-4-5": (5, 25, 0.1),
+            "claude-sonnet-5-6": (2, 10, 0.05), "claude-sonnet-5-5": (2, 10, 0.05),
+            "claude-sonnet-5": (2, 10, 0.1), "claude-sonnet-4-6": (3, 15, 0.1),
+            "claude-haiku-5-5": (0.1, 0.5, 0.1), "claude-haiku-4-5": (1, 5, 0.1),
+        }
+        for name, (i, o, r) in expect.items():
+            m = self.p["models"][name]
+            self.assertEqual((m["input"], m["output"], m["cache_read_multiplier"]), (i, o, r), name)
+            self.assertEqual(m["cache_write_multiplier"], 1.25, name)
+
+    def test_cache_read_dollar_figures_match_multipliers(self):
+        # page: Fable 5.2 $0.20, Opus 5.6 $0.20, Sonnet 5.6 $0.10, Haiku 5.5 $0.01 per MTok
+        m = self.p["models"]
+        self.assertAlmostEqual(m["claude-fable-5-2"]["input"] * m["claude-fable-5-2"]["cache_read_multiplier"], 0.20)
+        self.assertAlmostEqual(m["claude-opus-5-6"]["input"] * m["claude-opus-5-6"]["cache_read_multiplier"], 0.20)
+        self.assertAlmostEqual(m["claude-sonnet-5-6"]["input"] * m["claude-sonnet-5-6"]["cache_read_multiplier"], 0.10)
+        self.assertAlmostEqual(m["claude-haiku-5-5"]["input"] * m["claude-haiku-5-5"]["cache_read_multiplier"], 0.01)
+
+    def test_no_stale_verify_notes(self):
+        for name, m in self.p["models"].items():
+            self.assertNotIn("verify", m.get("note", "").lower(), name)
+
+    def test_notes_mention_batch_cache_and_data_residency(self):
+        self.assertIn("50%", self.p["batch_note"])
+        self.assertIn("1.25x", self.p["cache_note"])
+        self.assertIn("1.1x", self.p["data_residency_note"])
+
     def test_label_says_check_current_pricing(self):
         self.assertIn("check current pricing", self.p["label"].lower())
 

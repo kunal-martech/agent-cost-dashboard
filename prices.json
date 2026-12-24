@@ -2,18 +2,111 @@
   "schema_version": 1,
   "currency": "USD",
   "unit": "per million tokens",
-  "source": "Anthropic model and pricing reference bundled with the claude-api skill (cached 2026-11-03). Check current pricing at https://www.anthropic.com/pricing before relying on any figure.",
-  "as_of": "2026-11-03",
+  "source": "Claude API pricing page https://platform.claude.com/docs/en/about-claude/pricing and models overview https://platform.claude.com/docs/en/models/overview, read 2026-12-25. Model IDs for claude-fable-5-2, claude-opus-5-6, claude-sonnet-5-6 and claude-haiku-5-5 are listed on the overview page; the other IDs follow the same name pattern (dated IDs are matched by dropping the -YYYYMMDD suffix). Check current pricing at https://claude.com/pricing before relying on any figure.",
+  "as_of": "2026-12-25",
   "label": "Check current pricing. These are list prices as of the date above, not a quote.",
   "batch_discount": 0.5,
-  "batch_note": "Batch API: 50% off standard prices for asynchronous work.",
+  "batch_note": "Batch API: 50% off input and output tokens for all listed models, and it stacks with cache multipliers (pricing page). Not available with fast mode.",
+  "cache_note": "Cache write multiplier is the 5-minute write, 1.25x input, as published. 1-hour writes (2x input) are not modelled. Cache read multiplier is published per model: 0.025x (Fable and Mythos 5.1 and 5.2), 0.05x (Opus and Sonnet 5.5 and 5.6), 0.1x (all others).",
+  "data_residency_note": "US-only inference (inference_geo \"us\") adds a 1.1x multiplier on all token prices for Claude 4.6 and later models. Not modelled: costs here are at standard global pricing.",
   "models": {
+    "claude-fable-5-2": {
+      "input": 8.0,
+      "output": 40.0,
+      "cache_write_multiplier": 1.25,
+      "cache_read_multiplier": 0.025,
+      "note": "Cache read $0.20 per million tokens (0.025x input)."
+    },
+    "claude-mythos-5-2": {
+      "input": 8.0,
+      "output": 40.0,
+      "cache_write_multiplier": 1.25,
+      "cache_read_multiplier": 0.025,
+      "note": "Cache read $0.20 per million tokens (0.025x input). Limited availability (verified organisations only)."
+    },
+    "claude-fable-5-1": {
+      "input": 10.0,
+      "output": 50.0,
+      "cache_write_multiplier": 1.25,
+      "cache_read_multiplier": 0.025,
+      "note": "Cache read $0.25 per million tokens (0.025x input)."
+    },
+    "claude-mythos-5-1": {
+      "input": 10.0,
+      "output": 50.0,
+      "cache_write_multiplier": 1.25,
+      "cache_read_multiplier": 0.025,
+      "note": "Cache read $0.25 per million tokens (0.025x input). Limited availability (verified organisations only)."
+    },
+    "claude-fable-5": {
+      "input": 10.0,
+      "output": 50.0,
+      "cache_write_multiplier": 1.25,
+      "cache_read_multiplier": 0.1,
+      "note": "Cache read $1 per million tokens (0.1x input)."
+    },
+    "claude-mythos-5": {
+      "input": 10.0,
+      "output": 50.0,
+      "cache_write_multiplier": 1.25,
+      "cache_read_multiplier": 0.1,
+      "note": "Cache read $1 per million tokens (0.1x input). Limited availability (verified organisations only)."
+    },
+    "claude-opus-5-6": {
+      "input": 4.0,
+      "output": 20.0,
+      "cache_write_multiplier": 1.25,
+      "cache_read_multiplier": 0.05,
+      "note": "Cache read $0.20 per million tokens (0.05x input)."
+    },
     "claude-opus-5-5": {
       "input": 4.0,
       "output": 20.0,
       "cache_write_multiplier": 1.25,
       "cache_read_multiplier": 0.05,
       "note": "Cache read $0.20 per million tokens (0.05x input)."
+    },
+    "claude-opus-5": {
+      "input": 5.0,
+      "output": 25.0,
+      "cache_write_multiplier": 1.25,
+      "cache_read_multiplier": 0.1,
+      "note": "Cache read $0.50 per million tokens (0.1x input)."
+    },
+    "claude-opus-4-8": {
+      "input": 5.0,
+      "output": 25.0,
+      "cache_write_multiplier": 1.25,
+      "cache_read_multiplier": 0.1,
+      "note": "Cache read $0.50 per million tokens (0.1x input)."
+    },
+    "claude-opus-4-7": {
+      "input": 5.0,
+      "output": 25.0,
+      "cache_write_multiplier": 1.25,
+      "cache_read_multiplier": 0.1,
+      "note": "Cache read $0.50 per million tokens (0.1x input)."
+    },
+    "claude-opus-4-6": {
+      "input": 5.0,
+      "output": 25.0,
+      "cache_write_multiplier": 1.25,
+      "cache_read_multiplier": 0.1,
+      "note": "Cache read $0.50 per million tokens (0.1x input)."
+    },
+    "claude-opus-4-5": {
+      "input": 5.0,
+      "output": 25.0,
+      "cache_write_multiplier": 1.25,
+      "cache_read_multiplier": 0.1,
+      "note": "Cache read $0.50 per million tokens (0.1x input)."
+    },
+    "claude-sonnet-5-6": {
+      "input": 2.0,
+      "output": 10.0,
+      "cache_write_multiplier": 1.25,
+      "cache_read_multiplier": 0.05,
+      "note": "Cache read $0.10 per million tokens (0.05x input)."
     },
     "claude-sonnet-5-5": {
       "input": 2.0,
@@ -22,33 +115,33 @@
       "cache_read_multiplier": 0.05,
       "note": "Cache read $0.10 per million tokens (0.05x input)."
     },
-    "claude-haiku-5-5": {
-      "input": 0.1,
-      "output": 0.5,
+    "claude-sonnet-5": {
+      "input": 2.0,
+      "output": 10.0,
       "cache_write_multiplier": 1.25,
       "cache_read_multiplier": 0.1,
-      "note": "Prompts above 100K tokens are priced higher ($0.50 input, $2.50 output); not modeled. Cache read multiplier of 0.1x is the general rule of thumb, not a published Haiku 5.5 figure: verify."
+      "note": "Cache read $0.20 per million tokens (0.1x input). $2/$10 is now the standard price (the planned rise to $3/$15 will not happen)."
     },
     "claude-sonnet-4-6": {
       "input": 3.0,
       "output": 15.0,
       "cache_write_multiplier": 1.25,
       "cache_read_multiplier": 0.1,
-      "note": "Cache multipliers are the general 1.25x write / 0.1x read rule of thumb: verify."
+      "note": "Cache read $0.30 per million tokens (0.1x input)."
+    },
+    "claude-haiku-5-5": {
+      "input": 0.1,
+      "output": 0.5,
+      "cache_write_multiplier": 1.25,
+      "cache_read_multiplier": 0.1,
+      "note": "Cache read $0.01 per million tokens (0.1x input). Prices shown are for prompts up to 100,000 tokens. Prompts over 100,000 tokens cost more ($0.50 input, $2.50 output, $0.05 cache read); that tier is not modelled."
     },
     "claude-haiku-4-5": {
       "input": 1.0,
       "output": 5.0,
       "cache_write_multiplier": 1.25,
       "cache_read_multiplier": 0.1,
-      "note": "Cache multipliers are the general 1.25x write / 0.1x read rule of thumb: verify."
-    },
-    "claude-opus-4-8": {
-      "input": 5.0,
-      "output": 25.0,
-      "cache_write_multiplier": 1.25,
-      "cache_read_multiplier": 0.1,
-      "note": "Cache multipliers are the general 1.25x write / 0.1x read rule of thumb: verify."
+      "note": "Cache read $0.10 per million tokens (0.1x input)."
     },
     "other-provider/example-model": {
       "input": 1.0,

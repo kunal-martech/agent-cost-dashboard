@@ -7,6 +7,38 @@ def usd(x):
     return "${:,.2f}".format(x) if abs(x) >= 0.01 or x == 0 else "${:,.4f}".format(x)
 
 
+def usd_task(x):
+    """Cost-per-task figures: 4 decimals when under $1, so small values are visible."""
+    if x is None:
+        return "n/a"
+    return "${:,.4f}".format(x) if abs(x) < 1 else usd(x)
+
+
+def plural(n, word):
+    return "%s %s%s" % (num(n), word, "" if n == 1 else "s")
+
+
+def unpriced_calls(summary):
+    meta = summary["meta"]
+    models = meta.get("unpriced_models") or []
+    if meta.get("unpriced_calls") is not None:
+        return meta["unpriced_calls"]
+    return sum(m["calls"] for m in summary["by_model"] if m["model"] in models)
+
+
+def unpriced_warning(summary, short=False):
+    """Text to show next to the total cost when some calls had no price. '' if none."""
+    models = summary["meta"].get("unpriced_models") or []
+    if not models:
+        return ""
+    calls = unpriced_calls(summary)
+    if short:
+        return " (WARNING: %s on unpriced models counted at $0)" % plural(calls, "call")
+    return ("WARNING: %s on %s not in prices.json %s counted at $0, so this total is too low (%s)."
+            % (plural(calls, "call"), plural(len(models), "model"),
+               "is" if calls == 1 else "are", ", ".join(models)))
+
+
 def pct(x):
     return "{:.1f}%".format(x * 100)
 
@@ -52,24 +84,28 @@ def render_markdown(summary):
     L.append("")
     L.append("## Headline")
     L.append("")
-    L.append("- Total cost: **%s** across %s API calls and %s tasks."
-             % (usd(t["cost"]), num(t["calls"]), num(t["tasks"])))
+    L.append("- Total cost: **%s** across %s and %s."
+             % (usd(t["cost"]), plural(t["calls"], "API call"), plural(t["tasks"], "task")))
+    warn = unpriced_warning(summary)
+    if warn:
+        L.append("  - **%s**" % warn)
     if h["top_workflow"]:
         L.append("- Most expensive workflow: **%s**, %s (%s of total)."
                  % (h["top_workflow"], usd(h["top_workflow_cost"]),
                     pct(h["top_workflow_share"])))
     L.append("- Cost per successful task: **%s**. Cache hit rate: **%s**."
-             % (usd(t["cost_per_successful_task"]), pct(t["cache_hit_rate"])))
+             % (usd_task(t["cost_per_successful_task"]), pct(t["cache_hit_rate"])))
     L.append("- What-if, prompt caching on calls that do not use it: save about **%s**."
              % usd(h["caching_savings"]))
     L.append("")
     L.append("## Key numbers")
     L.append("")
     L += _table(["Metric", "Value"], [
-        ["Total cost", usd(t["cost"])],
+        ["Total cost", usd(t["cost"]) + (" (WARNING: %s unpriced)" % plural(
+            unpriced_calls(summary), "call") if warn else "")],
         ["API calls", num(t["calls"])],
         ["Tasks (successful / total)", "%s / %s" % (num(t["successful_tasks"]), num(t["tasks"]))],
-        ["Cost per successful task", usd(t["cost_per_successful_task"])],
+        ["Cost per successful task", usd_task(t["cost_per_successful_task"])],
         ["Cache hit rate (cache read / all input tokens)", pct(t["cache_hit_rate"])],
         ["Spent on failed calls", usd(t["wasted_cost_failed_calls"])],
         ["Spent on tasks that never succeeded", usd(t["cost_of_failed_tasks"])],
@@ -170,6 +206,9 @@ def render_markdown(summary):
     if meta["unpriced_models"]:
         L.append("- Models missing from prices.json (counted at $0, add them): "
                  + ", ".join(meta["unpriced_models"]))
+    if meta.get("large_token_rows"):
+        L.append("- %s over 100,000,000 tokens in one field. Check the units."
+                 % plural(meta["large_token_rows"], "row"))
     L.append("- Price source: " + p["source"])
     L.append("")
     return "\n".join(L)

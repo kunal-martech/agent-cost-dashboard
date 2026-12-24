@@ -166,6 +166,8 @@ scripts/          build_sample.py rebuilds docs/sample from the generator
 tests/            unittest files and a node --test file
 ```
 
+Why the tool is built this way: see [docs/decisions.md](docs/decisions.md).
+
 ## Licence
 
 MIT. Copyright (c) 2026 Kunal Yadav.

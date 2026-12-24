@@ -112,3 +112,10 @@ footer.page { color: var(--text-2); font-size: 0.85rem; padding-bottom: 32px; }
   .s1, .s2, .s3, .s4 { fill: Highlight; stroke: CanvasText; stroke-width: 1px; }
   .swatch { background: Highlight; forced-color-adjust: none; }
 }
+
+/* Long workflow/agent names must never widen the page */
+main, section, .card, fieldset, label, p, td, th { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+select { width: 100%; }
+table { table-layout: fixed; width: 100%; }
+td, th { overflow: hidden; text-overflow: ellipsis; }
+fieldset { max-width: 100%; }

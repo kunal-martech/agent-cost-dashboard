@@ -1,0 +1,992 @@
+{
+  "schema_version": 1,
+  "totals": {
+    "cost": 97.926787,
+    "calls": 3150,
+    "tokens": {
+      "input": 16642909,
+      "output": 2805613,
+      "cache_read": 4587369,
+      "cache_write": 916938
+    },
+    "cache_hit_rate": 0.207131,
+    "tasks": 1908,
+    "successful_tasks": 1875,
+    "failed_tasks": 33,
+    "cost_per_successful_task": 0.052228,
+    "wasted_cost_failed_calls": 7.232958,
+    "cost_of_failed_tasks": 1.81403
+  },
+  "by_day": [
+    {
+      "date": "2026-11-01",
+      "cost": 0.704916,
+      "calls": 20,
+      "tokens": {
+        "input": 136271,
+        "output": 19449,
+        "cache_read": 0,
+        "cache_write": 1379
+      }
+    },
+    {
+      "date": "2026-11-02",
+      "cost": 3.834719,
+      "calls": 134,
+      "tokens": {
+        "input": 687024,
+        "output": 104600,
+        "cache_read": 96234,
+        "cache_write": 27383
+      }
+    },
+    {
+      "date": "2026-11-03",
+      "cost": 3.769826,
+      "calls": 144,
+      "tokens": {
+        "input": 645293,
+        "output": 113051,
+        "cache_read": 236860,
+        "cache_write": 58097
+      }
+    },
+    {
+      "date": "2026-11-04",
+      "cost": 5.115556,
+      "calls": 150,
+      "tokens": {
+        "input": 850758,
+        "output": 145751,
+        "cache_read": 235427,
+        "cache_write": 33371
+      }
+    },
+    {
+      "date": "2026-11-05",
+      "cost": 5.606401,
+      "calls": 142,
+      "tokens": {
+        "input": 886895,
+        "output": 171318,
+        "cache_read": 374529,
+        "cache_write": 15597
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "cost": 3.781577,
+      "calls": 135,
+      "tokens": {
+        "input": 657205,
+        "output": 113120,
+        "cache_read": 192806,
+        "cache_write": 6170
+      }
+    },
+    {
+      "date": "2026-11-07",
+      "cost": 0.629638,
+      "calls": 23,
+      "tokens": {
+        "input": 83154,
+        "output": 18446,
+        "cache_read": 30958,
+        "cache_write": 21778
+      }
+    },
+    {
+      "date": "2026-11-08",
+      "cost": 0.710427,
+      "calls": 23,
+      "tokens": {
+        "input": 123778,
+        "output": 19319,
+        "cache_read": 31110,
+        "cache_write": 1495
+      }
+    },
+    {
+      "date": "2026-11-09",
+      "cost": 3.846121,
+      "calls": 140,
+      "tokens": {
+        "input": 625585,
+        "output": 116311,
+        "cache_read": 229434,
+        "cache_write": 48948
+      }
+    },
+    {
+      "date": "2026-11-10",
+      "cost": 4.073315,
+      "calls": 127,
+      "tokens": {
+        "input": 707146,
+        "output": 107593,
+        "cache_read": 154644,
+        "cache_write": 59220
+      }
+    },
+    {
+      "date": "2026-11-11",
+      "cost": 3.756752,
+      "calls": 146,
+      "tokens": {
+        "input": 691982,
+        "output": 109734,
+        "cache_read": 224322,
+        "cache_write": 17372
+      }
+    },
+    {
+      "date": "2026-11-12",
+      "cost": 5.538264,
+      "calls": 139,
+      "tokens": {
+        "input": 972072,
+        "output": 153345,
+        "cache_read": 178102,
+        "cache_write": 16024
+      }
+    },
+    {
+      "date": "2026-11-13",
+      "cost": 4.870681,
+      "calls": 163,
+      "tokens": {
+        "input": 828792,
+        "output": 142144,
+        "cache_read": 194355,
+        "cache_write": 60312
+      }
+    },
+    {
+      "date": "2026-11-14",
+      "cost": 0.716315,
+      "calls": 22,
+      "tokens": {
+        "input": 197048,
+        "output": 14996,
+        "cache_read": 24117,
+        "cache_write": 3197
+      }
+    },
+    {
+      "date": "2026-11-15",
+      "cost": 0.706817,
+      "calls": 21,
+      "tokens": {
+        "input": 123156,
+        "output": 19773,
+        "cache_read": 12987,
+        "cache_write": 7833
+      }
+    },
+    {
+      "date": "2026-11-16",
+      "cost": 4.515652,
+      "calls": 153,
+      "tokens": {
+        "input": 769307,
+        "output": 144994,
+        "cache_read": 210027,
+        "cache_write": 25662
+      }
+    },
+    {
+      "date": "2026-11-17",
+      "cost": 4.611179,
+      "calls": 154,
+      "tokens": {
+        "input": 810691,
+        "output": 130982,
+        "cache_read": 211600,
+        "cache_write": 57479
+      }
+    },
+    {
+      "date": "2026-11-18",
+      "cost": 4.152816,
+      "calls": 149,
+      "tokens": {
+        "input": 661182,
+        "output": 128935,
+        "cache_read": 245273,
+        "cache_write": 36789
+      }
+    },
+    {
+      "date": "2026-11-19",
+      "cost": 3.491945,
+      "calls": 139,
+      "tokens": {
+        "input": 623281,
+        "output": 101737,
+        "cache_read": 110959,
+        "cache_write": 57404
+      }
+    },
+    {
+      "date": "2026-11-20",
+      "cost": 5.047934,
+      "calls": 135,
+      "tokens": {
+        "input": 843552,
+        "output": 135803,
+        "cache_read": 177824,
+        "cache_write": 55740
+      }
+    },
+    {
+      "date": "2026-11-21",
+      "cost": 0.602628,
+      "calls": 22,
+      "tokens": {
+        "input": 85565,
+        "output": 19647,
+        "cache_read": 40600,
+        "cache_write": 12350
+      }
+    },
+    {
+      "date": "2026-11-22",
+      "cost": 0.659289,
+      "calls": 20,
+      "tokens": {
+        "input": 112000,
+        "output": 19504,
+        "cache_read": 32645,
+        "cache_write": 1756
+      }
+    },
+    {
+      "date": "2026-11-23",
+      "cost": 3.650338,
+      "calls": 131,
+      "tokens": {
+        "input": 608503,
+        "output": 104029,
+        "cache_read": 267150,
+        "cache_write": 17549
+      }
+    },
+    {
+      "date": "2026-11-24",
+      "cost": 5.218296,
+      "calls": 127,
+      "tokens": {
+        "input": 737232,
+        "output": 157156,
+        "cache_read": 220273,
+        "cache_write": 91417
+      }
+    },
+    {
+      "date": "2026-11-25",
+      "cost": 2.975013,
+      "calls": 105,
+      "tokens": {
+        "input": 487378,
+        "output": 89116,
+        "cache_read": 178782,
+        "cache_write": 31552
+      }
+    },
+    {
+      "date": "2026-11-26",
+      "cost": 4.316018,
+      "calls": 140,
+      "tokens": {
+        "input": 696399,
+        "output": 122750,
+        "cache_read": 223350,
+        "cache_write": 51557
+      }
+    },
+    {
+      "date": "2026-11-27",
+      "cost": 5.185597,
+      "calls": 159,
+      "tokens": {
+        "input": 944477,
+        "output": 131018,
+        "cache_read": 197843,
+        "cache_write": 73165
+      }
+    },
+    {
+      "date": "2026-11-28",
+      "cost": 0.750609,
+      "calls": 25,
+      "tokens": {
+        "input": 114584,
+        "output": 24879,
+        "cache_read": 46975,
+        "cache_write": 7082
+      }
+    },
+    {
+      "date": "2026-11-29",
+      "cost": 1.584726,
+      "calls": 21,
+      "tokens": {
+        "input": 327168,
+        "output": 24365,
+        "cache_read": 0,
+        "cache_write": 0
+      }
+    },
+    {
+      "date": "2026-11-30",
+      "cost": 3.503422,
+      "calls": 141,
+      "tokens": {
+        "input": 605431,
+        "output": 101748,
+        "cache_read": 208183,
+        "cache_write": 19260
+      }
+    }
+  ],
+  "by_workflow": [
+    {
+      "workflow": "blog drafts",
+      "cost": 27.906444,
+      "calls": 588,
+      "tokens": {
+        "input": 2842336,
+        "output": 1115248,
+        "cache_read": 2133639,
+        "cache_write": 414218
+      },
+      "cache_hit_rate": 0.395837,
+      "tasks": 181,
+      "successful_tasks": 178,
+      "cost_per_successful_task": 0.156778
+    },
+    {
+      "workflow": "QA review",
+      "cost": 26.070845,
+      "calls": 383,
+      "tokens": {
+        "input": 4853955,
+        "output": 279525,
+        "cache_read": 784401,
+        "cache_write": 181529
+      },
+      "cache_hit_rate": 0.134779,
+      "tasks": 352,
+      "successful_tasks": 348,
+      "cost_per_successful_task": 0.074916
+    },
+    {
+      "workflow": "client reports",
+      "cost": 25.158706,
+      "calls": 247,
+      "tokens": {
+        "input": 4787181,
+        "output": 654123,
+        "cache_read": 1187040,
+        "cache_write": 218421
+      },
+      "cache_hit_rate": 0.191686,
+      "tasks": 108,
+      "successful_tasks": 105,
+      "cost_per_successful_task": 0.239607
+    },
+    {
+      "workflow": "ad copy",
+      "cost": 12.892613,
+      "calls": 1091,
+      "tokens": {
+        "input": 2290221,
+        "output": 544487,
+        "cache_read": 383895,
+        "cache_write": 91727
+      },
+      "cache_hit_rate": 0.138799,
+      "tasks": 488,
+      "successful_tasks": 476,
+      "cost_per_successful_task": 0.027085
+    },
+    {
+      "workflow": "meta descriptions",
+      "cost": 5.898179,
+      "calls": 841,
+      "tokens": {
+        "input": 1869216,
+        "output": 212230,
+        "cache_read": 98394,
+        "cache_write": 11043
+      },
+      "cache_hit_rate": 0.049728,
+      "tasks": 779,
+      "successful_tasks": 768,
+      "cost_per_successful_task": 0.00768
+    }
+  ],
+  "by_agent": [
+    {
+      "agent": "qa-agent",
+      "cost": 26.070845,
+      "calls": 383,
+      "tokens": {
+        "input": 4853955,
+        "output": 279525,
+        "cache_read": 784401,
+        "cache_write": 181529
+      },
+      "cache_hit_rate": 0.134779
+    },
+    {
+      "agent": "draft-agent",
+      "cost": 19.640766,
+      "calls": 196,
+      "tokens": {
+        "input": 1260142,
+        "output": 678302,
+        "cache_read": 957367,
+        "cache_write": 168537
+      },
+      "cache_hit_rate": 0.401236
+    },
+    {
+      "agent": "report-agent",
+      "cost": 16.756714,
+      "calls": 119,
+      "tokens": {
+        "input": 1854754,
+        "output": 442611,
+        "cache_read": 416641,
+        "cache_write": 80430
+      },
+      "cache_hit_rate": 0.177156
+    },
+    {
+      "agent": "copy-agent",
+      "cost": 11.590363,
+      "calls": 559,
+      "tokens": {
+        "input": 1518239,
+        "output": 449664,
+        "cache_read": 250704,
+        "cache_write": 57460
+      },
+      "cache_hit_rate": 0.137267
+    },
+    {
+      "agent": "data-agent",
+      "cost": 8.401991,
+      "calls": 128,
+      "tokens": {
+        "input": 2932427,
+        "output": 211512,
+        "cache_read": 770399,
+        "cache_write": 137991
+      },
+      "cache_hit_rate": 0.200582
+    },
+    {
+      "agent": "meta-agent",
+      "cost": 5.898179,
+      "calls": 841,
+      "tokens": {
+        "input": 1869216,
+        "output": 212230,
+        "cache_read": 98394,
+        "cache_write": 11043
+      },
+      "cache_hit_rate": 0.049728
+    },
+    {
+      "agent": "research-agent",
+      "cost": 4.757582,
+      "calls": 200,
+      "tokens": {
+        "input": 917179,
+        "output": 248577,
+        "cache_read": 666239,
+        "cache_write": 148332
+      },
+      "cache_hit_rate": 0.38472
+    },
+    {
+      "agent": "edit-agent",
+      "cost": 3.508096,
+      "calls": 192,
+      "tokens": {
+        "input": 665015,
+        "output": 188369,
+        "cache_read": 510033,
+        "cache_write": 97349
+      },
+      "cache_hit_rate": 0.400844
+    },
+    {
+      "agent": "compliance-agent",
+      "cost": 1.30225,
+      "calls": 532,
+      "tokens": {
+        "input": 771982,
+        "output": 94823,
+        "cache_read": 133191,
+        "cache_write": 34267
+      },
+      "cache_hit_rate": 0.141777
+    }
+  ],
+  "by_model": [
+    {
+      "model": "claude-opus-5-5",
+      "cost": 62.468326,
+      "calls": 698,
+      "tokens": {
+        "input": 7968851,
+        "output": 1400438,
+        "cache_read": 2158409,
+        "cache_write": 430496
+      },
+      "cache_hit_rate": 0.204438
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "cost": 22.565848,
+      "calls": 1361,
+      "tokens": {
+        "input": 6383837,
+        "output": 860688,
+        "cache_read": 2045065,
+        "cache_write": 394715
+      },
+      "cache_hit_rate": 0.231772
+    },
+    {
+      "model": "claude-sonnet-4-6",
+      "cost": 11.590363,
+      "calls": 559,
+      "tokens": {
+        "input": 1518239,
+        "output": 449664,
+        "cache_read": 250704,
+        "cache_write": 57460
+      },
+      "cache_hit_rate": 0.137267
+    },
+    {
+      "model": "claude-haiku-4-5",
+      "cost": 1.30225,
+      "calls": 532,
+      "tokens": {
+        "input": 771982,
+        "output": 94823,
+        "cache_read": 133191,
+        "cache_write": 34267
+      },
+      "cache_hit_rate": 0.141777
+    }
+  ],
+  "top_runs": [
+    {
+      "task_id": "task-001824",
+      "workflow": "QA review",
+      "cost": 0.946432,
+      "calls": 3,
+      "success": true,
+      "first_timestamp": "2026-11-29T17:38:44Z"
+    },
+    {
+      "task_id": "task-000719",
+      "workflow": "blog drafts",
+      "cost": 0.752322,
+      "calls": 3,
+      "success": true,
+      "first_timestamp": "2026-11-12T13:01:44Z"
+    },
+    {
+      "task_id": "task-000291",
+      "workflow": "blog drafts",
+      "cost": 0.725553,
+      "calls": 3,
+      "success": true,
+      "first_timestamp": "2026-11-05T17:37:15Z"
+    },
+    {
+      "task_id": "task-001485",
+      "workflow": "blog drafts",
+      "cost": 0.524285,
+      "calls": 3,
+      "success": true,
+      "first_timestamp": "2026-11-24T18:28:16Z"
+    },
+    {
+      "task_id": "task-001754",
+      "workflow": "client reports",
+      "cost": 0.478294,
+      "calls": 5,
+      "success": true,
+      "first_timestamp": "2026-11-27T14:26:39Z"
+    },
+    {
+      "task_id": "task-000238",
+      "workflow": "client reports",
+      "cost": 0.412672,
+      "calls": 3,
+      "success": true,
+      "first_timestamp": "2026-11-04T17:38:24Z"
+    },
+    {
+      "task_id": "task-001325",
+      "workflow": "client reports",
+      "cost": 0.387996,
+      "calls": 3,
+      "success": true,
+      "first_timestamp": "2026-11-20T07:14:20Z"
+    },
+    {
+      "task_id": "task-001671",
+      "workflow": "client reports",
+      "cost": 0.385028,
+      "calls": 4,
+      "success": true,
+      "first_timestamp": "2026-11-26T05:04:53Z"
+    },
+    {
+      "task_id": "task-000323",
+      "workflow": "client reports",
+      "cost": 0.382522,
+      "calls": 5,
+      "success": true,
+      "first_timestamp": "2026-11-05T12:09:41Z"
+    },
+    {
+      "task_id": "task-001524",
+      "workflow": "client reports",
+      "cost": 0.364278,
+      "calls": 3,
+      "success": true,
+      "first_timestamp": "2026-11-24T10:56:40Z"
+    }
+  ],
+  "what_if": {
+    "model_switch": [
+      {
+        "workflow": "blog drafts",
+        "current_cost": 27.906444,
+        "alternatives": [
+          {
+            "model": "claude-haiku-5-5",
+            "cost": 0.914971,
+            "savings": 26.991473
+          },
+          {
+            "model": "claude-haiku-4-5",
+            "cost": 9.149712,
+            "savings": 18.756732
+          },
+          {
+            "model": "claude-sonnet-5-5",
+            "cost": 18.086061,
+            "savings": 9.820383
+          },
+          {
+            "model": "claude-sonnet-4-6",
+            "cost": 27.449137,
+            "savings": 0.457307
+          },
+          {
+            "model": "claude-opus-5-5",
+            "cost": 36.172122,
+            "savings": -8.265678
+          },
+          {
+            "model": "claude-opus-4-8",
+            "cost": 45.748562,
+            "savings": -17.842118
+          }
+        ]
+      },
+      {
+        "workflow": "QA review",
+        "current_cost": 26.070845,
+        "alternatives": [
+          {
+            "model": "claude-haiku-5-5",
+            "cost": 0.655693,
+            "savings": 25.415152
+          },
+          {
+            "model": "claude-haiku-4-5",
+            "cost": 6.556931,
+            "savings": 19.513914
+          },
+          {
+            "model": "claude-sonnet-5-5",
+            "cost": 13.035423,
+            "savings": 13.035423
+          },
+          {
+            "model": "claude-sonnet-4-6",
+            "cost": 19.670794,
+            "savings": 6.400051
+          },
+          {
+            "model": "claude-opus-5-5",
+            "cost": 26.070845,
+            "savings": 0.0
+          },
+          {
+            "model": "claude-opus-4-8",
+            "cost": 32.784657,
+            "savings": -6.713812
+          }
+        ]
+      },
+      {
+        "workflow": "client reports",
+        "current_cost": 25.158706,
+        "alternatives": [
+          {
+            "model": "claude-haiku-5-5",
+            "cost": 0.844953,
+            "savings": 24.313753
+          },
+          {
+            "model": "claude-haiku-4-5",
+            "cost": 8.449526,
+            "savings": 16.709179
+          },
+          {
+            "model": "claude-sonnet-5-5",
+            "cost": 16.780348,
+            "savings": 8.378357
+          },
+          {
+            "model": "claude-sonnet-4-6",
+            "cost": 25.348579,
+            "savings": -0.189873
+          },
+          {
+            "model": "claude-opus-5-5",
+            "cost": 33.560697,
+            "savings": -8.401991
+          },
+          {
+            "model": "claude-opus-4-8",
+            "cost": 42.247631,
+            "savings": -17.088926
+          }
+        ]
+      },
+      {
+        "workflow": "ad copy",
+        "current_cost": 12.892613,
+        "alternatives": [
+          {
+            "model": "claude-haiku-5-5",
+            "cost": 0.51657,
+            "savings": 12.376043
+          },
+          {
+            "model": "claude-haiku-4-5",
+            "cost": 5.165704,
+            "savings": 7.726909
+          },
+          {
+            "model": "claude-sonnet-5-5",
+            "cost": 10.293019,
+            "savings": 2.599594
+          },
+          {
+            "model": "claude-sonnet-4-6",
+            "cost": 15.497113,
+            "savings": -2.6045
+          },
+          {
+            "model": "claude-opus-5-5",
+            "cost": 20.586038,
+            "savings": -7.693425
+          },
+          {
+            "model": "claude-opus-4-8",
+            "cost": 25.828521,
+            "savings": -12.935908
+          }
+        ]
+      },
+      {
+        "workflow": "meta descriptions",
+        "current_cost": 5.898179,
+        "alternatives": [
+          {
+            "model": "claude-haiku-5-5",
+            "cost": 0.295401,
+            "savings": 5.602778
+          },
+          {
+            "model": "claude-haiku-4-5",
+            "cost": 2.954009,
+            "savings": 2.94417
+          },
+          {
+            "model": "claude-sonnet-5-5",
+            "cost": 5.898179,
+            "savings": 0.0
+          },
+          {
+            "model": "claude-sonnet-4-6",
+            "cost": 8.862027,
+            "savings": -2.963849
+          },
+          {
+            "model": "claude-opus-5-5",
+            "cost": 11.796358,
+            "savings": -5.898179
+          },
+          {
+            "model": "claude-opus-4-8",
+            "cost": 14.770046,
+            "savings": -8.871867
+          }
+        ]
+      }
+    ],
+    "prompt_caching": {
+      "assumptions": {
+        "prefix_share": 0.6,
+        "cache_hit_rate": 0.9,
+        "min_prefix_tokens": 1024
+      },
+      "by_workflow": [
+        {
+          "workflow": "blog drafts",
+          "eligible_calls": 158,
+          "savings": 2.115376
+        },
+        {
+          "workflow": "QA review",
+          "eligible_calls": 286,
+          "savings": 8.632874
+        },
+        {
+          "workflow": "client reports",
+          "eligible_calls": 159,
+          "savings": 5.59492
+        },
+        {
+          "workflow": "ad copy",
+          "eligible_calls": 601,
+          "savings": 2.097391
+        },
+        {
+          "workflow": "meta descriptions",
+          "eligible_calls": 735,
+          "savings": 1.744713
+        }
+      ],
+      "total_savings": 20.185274
+    },
+    "batch": {
+      "discount": 0.5,
+      "by_workflow": [
+        {
+          "workflow": "blog drafts",
+          "cost": 27.906444,
+          "savings": 13.953222
+        },
+        {
+          "workflow": "QA review",
+          "cost": 26.070845,
+          "savings": 13.035423
+        },
+        {
+          "workflow": "client reports",
+          "cost": 25.158706,
+          "savings": 12.579353
+        },
+        {
+          "workflow": "ad copy",
+          "cost": 12.892613,
+          "savings": 6.446307
+        },
+        {
+          "workflow": "meta descriptions",
+          "cost": 5.898179,
+          "savings": 2.949089
+        }
+      ],
+      "total_savings_if_all": 48.963393
+    }
+  },
+  "prices": {
+    "schema_version": 1,
+    "currency": "USD",
+    "unit": "per million tokens",
+    "source": "Anthropic model and pricing reference bundled with the claude-api skill (cached 2026-11-03). Check current pricing at https://www.anthropic.com/pricing before relying on any figure.",
+    "as_of": "2026-11-03",
+    "label": "Check current pricing. These are list prices as of the date above, not a quote.",
+    "batch_discount": 0.5,
+    "batch_note": "Batch API: 50% off standard prices for asynchronous work.",
+    "models": {
+      "claude-opus-5-5": {
+        "input": 4.0,
+        "output": 20.0,
+        "cache_write_multiplier": 1.25,
+        "cache_read_multiplier": 0.05,
+        "note": "Cache read $0.20 per million tokens (0.05x input)."
+      },
+      "claude-sonnet-5-5": {
+        "input": 2.0,
+        "output": 10.0,
+        "cache_write_multiplier": 1.25,
+        "cache_read_multiplier": 0.05,
+        "note": "Cache read $0.10 per million tokens (0.05x input)."
+      },
+      "claude-haiku-5-5": {
+        "input": 0.1,
+        "output": 0.5,
+        "cache_write_multiplier": 1.25,
+        "cache_read_multiplier": 0.1,
+        "note": "Prompts above 100K tokens are priced higher ($0.50 input, $2.50 output); not modeled. Cache read multiplier of 0.1x is the general rule of thumb, not a published Haiku 5.5 figure: verify."
+      },
+      "claude-sonnet-4-6": {
+        "input": 3.0,
+        "output": 15.0,
+        "cache_write_multiplier": 1.25,
+        "cache_read_multiplier": 0.1,
+        "note": "Cache multipliers are the general 1.25x write / 0.1x read rule of thumb: verify."
+      },
+      "claude-haiku-4-5": {
+        "input": 1.0,
+        "output": 5.0,
+        "cache_write_multiplier": 1.25,
+        "cache_read_multiplier": 0.1,
+        "note": "Cache multipliers are the general 1.25x write / 0.1x read rule of thumb: verify."
+      },
+      "claude-opus-4-8": {
+        "input": 5.0,
+        "output": 25.0,
+        "cache_write_multiplier": 1.25,
+        "cache_read_multiplier": 0.1,
+        "note": "Cache multipliers are the general 1.25x write / 0.1x read rule of thumb: verify."
+      },
+      "other-provider/example-model": {
+        "input": 1.0,
+        "output": 3.0,
+        "cache_write_multiplier": 1.0,
+        "cache_read_multiplier": 1.0,
+        "placeholder": true,
+        "note": "PLACEHOLDER. Invented numbers showing how to add another provider's model. Replace or delete. Excluded from what-if suggestions."
+      }
+    }
+  },
+  "meta": {
+    "rows": 3150,
+    "skipped_rows": 0,
+    "skipped_examples": [],
+    "unpriced_models": [],
+    "first_timestamp": "2026-11-01T05:33:24Z",
+    "last_timestamp": "2026-11-30T18:51:20Z",
+    "days_with_usage": 30
+  }
+}
